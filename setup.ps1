@@ -88,7 +88,9 @@ function Install-ReleaseBundle {
 
 function Test-WingetPackage {
   param([string]$Id)
-  $output = & winget list --id $Id -e --accept-source-agreements 2>$null | Out-String
+  $output = & winget list --id $Id -e --disable-interactivity --accept-source-agreements 2>$null | Out-String
+  if ($LASTEXITCODE -ne 0) { return $false }
+  if ($output -match "No installed package found" -or $output -match "No package found") { return $false }
   return $output -match [regex]::Escape($Id)
 }
 

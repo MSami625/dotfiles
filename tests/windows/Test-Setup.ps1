@@ -65,8 +65,12 @@ Set-Content -Path $installedFile -Value ""
 echo winget %*>>"$mockLog"
 if /I "%~1"=="list" (
   findstr /I /C:"%~3" "$installedFile" >nul
-  if errorlevel 1 exit /b 0
-  echo %~3
+  if errorlevel 1 (
+    echo No installed package found matching input criteria.
+    exit /b 1
+  )
+  echo Name Id Version
+  echo Mock %~3 1.0
   exit /b 0
 )
 if /I "%~1"=="install" (
@@ -105,12 +109,22 @@ function Invoke-Setup {
   return @{ Code = $LASTEXITCODE; Output = $output }
 }
 
+function Reset-MockInstalled {
+  Set-Content -Path $installedFile -Value ""
+}
+
 try {
   $dry = Invoke-Setup -SetupArgs @("-DryRun", "-Yes")
   Assert-True ($dry.Code -eq 0) "dry-run exits 0"
   Assert-True ($dry.Output -match "DRY-RUN") "dry-run reports planned work"
   $installCalls = Select-String -Path $mockLog -Pattern "winget install" -SimpleMatch -ErrorAction SilentlyContinue
   Assert-True (-not $installCalls) "dry-run does not install WinGet packages"
+
+  Reset-MockInstalled
+  $doctor = Invoke-Setup -SetupArgs @("-Doctor")
+  if ($doctor.Code -eq 0) { Write-Host $doctor.Output }
+  Assert-True ($doctor.Code -ne 0) "doctor fails when required apps are missing"
+  Assert-True ($doctor.Output -match "MISSING") "doctor reports missing WinGet apps"
 
   $env:DEV_SETUP_TEST_ADMIN = "0"
   $env:WSL_STATUS = "1"
@@ -124,10 +138,6 @@ try {
   $reboot = Invoke-Setup -SetupArgs @("-Yes")
   Assert-True ($reboot.Code -ne 0) "pending reboot returns nonzero"
   Assert-True ($reboot.Output -match "restart Windows") "pending reboot asks to rerun after restart"
-
-  $env:DEV_SETUP_TEST_PENDING_REBOOT = "0"
-  $doctor = Invoke-Setup -SetupArgs @("-Doctor")
-  Assert-True ($doctor.Code -ne 0) "doctor fails when required apps are missing"
 
   Set-Content -Path $installedFile -Value "Anysphere.Cursor"
   $env:DEV_SETUP_SKIP_MAIN = "1"
