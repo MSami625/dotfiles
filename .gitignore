@@ -1,0 +1,8 @@
+dist/
+tests/docker/logs/
+*.tar.gz
+*.sha256
+.cache/
+__pycache__/
+*.log
+.DS_Store

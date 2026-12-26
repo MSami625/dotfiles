@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: "no"
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: ${DEV_DB_USER:-dev}
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:-dev}
+      POSTGRES_DB: ${DEV_DB_NAME:-dev}
+    ports:
+      - "127.0.0.1:${DEV_DB_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DEV_DB_USER:-dev} -d ${DEV_DB_NAME:-dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    restart: "no"
+    mem_limit: 1g
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DEV_DB_USER:-dev}
+      MONGO_INITDB_ROOT_PASSWORD: ${DEV_DB_PASSWORD:-dev}
+    ports:
+      - "127.0.0.1:${DEV_DB_MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: "no"
+    mem_limit: 256m
+    command: ["redis-server", "--requirepass", "${DEV_DB_PASSWORD:-dev}"]
+    ports:
+      - "127.0.0.1:${DEV_DB_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${DEV_DB_PASSWORD:-dev}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  mongo-data:
+  redis-data:

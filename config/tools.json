@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "installerVersion": "1.0.0",
+  "nvmVersion": "v0.42.0",
+  "nodePolicy": "lts",
+  "pythonPolicy": "distro-supported-3",
+  "tools": [
+    {
+      "id": "git",
+      "name": "Git",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "git --version",
+      "packages": { "apt": "git", "pacman": "git", "winget": null }
+    },
+    {
+      "id": "curl",
+      "name": "curl",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "curl --version",
+      "packages": { "apt": "curl", "pacman": "curl", "winget": null }
+    },
+    {
+      "id": "ca-certificates",
+      "name": "CA certificates",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "test -s /etc/ssl/certs/ca-certificates.crt || test -d /etc/ssl/certs",
+      "packages": { "apt": "ca-certificates", "pacman": "ca-certificates", "winget": null }
+    },
+    {
+      "id": "delta",
+      "name": "git-delta",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "delta --version",
+      "packages": { "apt": "git-delta", "pacman": "git-delta", "winget": "dandavison.delta" }
+    },
+    {
+      "id": "gh",
+      "name": "GitHub CLI",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "gh --version",
+      "packages": { "apt": "gh", "pacman": "github-cli", "winget": "GitHub.cli" }
+    },
+    {
+      "id": "aws",
+      "name": "AWS CLI",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "aws --version",
+      "packages": { "apt": null, "pacman": "aws-cli-v2", "winget": "Amazon.AWSCLI" }
+    },
+    {
+      "id": "zsh",
+      "name": "Zsh",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "zsh --version",
+      "packages": { "apt": "zsh", "pacman": "zsh", "winget": null }
+    },
+    {
+      "id": "build-essential",
+      "name": "C/C++ build tools",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "g++ --version",
+      "packages": { "apt": "build-essential", "pacman": "base-devel", "winget": null }
+    },
+    {
+      "id": "libpq",
+      "name": "PostgreSQL client libraries",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "psql --version || pkg-config --exists libpq",
+      "packages": { "apt": "libpq-dev postgresql-client", "pacman": "postgresql-libs", "winget": null }
+    },
+    {
+      "id": "python3",
+      "name": "Python 3",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "distro-supported-3",
+      "check": "python3 --version && python3 -c \"import ensurepip, venv\"",
+      "packages": { "apt": "python3 python3-venv python3-pip python3-dev", "pacman": "python python-pip", "winget": null }
+    },
+    {
+      "id": "unzip",
+      "name": "unzip",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "unzip -v",
+      "packages": { "apt": "unzip", "pacman": "unzip", "winget": null }
+    },
+    {
+      "id": "node",
+      "name": "Node.js LTS",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "lts",
+      "check": "node -v",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "pnpm -v",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "yarn -v",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "tsc -v",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "ts-node",
+      "name": "ts-node",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "ts-node -v",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "prisma",
+      "name": "Prisma",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "prisma --version || prisma -v",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "angular-cli",
+      "name": "Angular CLI",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "ng version",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel CLI",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "vercel --version",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "wrangler",
+      "name": "Cloudflare Wrangler",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "wrangler --version",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "poetry",
+      "name": "Poetry",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "poetry --version",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "virtualenv",
+      "name": "virtualenv",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "virtualenv --version",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "fastapi",
+      "name": "FastAPI environment",
+      "scope": "cli",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "\"$HOME/.local/share/dev-setup/py-app/bin/python\" -c \"import fastapi, uvicorn\"",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "scope": "desktop",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "code --version",
+      "packages": { "apt": "code", "pacman": null, "winget": "Microsoft.VisualStudioCode" }
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build",
+      "scope": "desktop",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "cursor --version || grok-build --version",
+      "aliases": ["cursor", "grok-build"],
+      "packages": { "apt": "cursor", "pacman": null, "winget": "Anysphere.Cursor" }
+    },
+    {
+      "id": "dbeaver",
+      "name": "DBeaver Community",
+      "scope": "desktop",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "dbeaver --version || dbeaver-ce --version",
+      "packages": { "apt": "dbeaver-ce", "pacman": "dbeaver", "winget": "DBeaver.DBeaver.Community" }
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "scope": "desktop",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "google-chrome --version || google-chrome-stable --version",
+      "packages": { "apt": "google-chrome-stable", "pacman": null, "winget": "Google.Chrome" }
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "scope": "desktop",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "test -x \"$HOME/.local/opt/postman/Postman\" || command -v postman",
+      "packages": { "apt": null, "pacman": null, "winget": "Postman.Postman" }
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "scope": "docker",
+      "required": true,
+      "versionPolicy": "stable",
+      "check": "docker --version && docker compose version",
+      "packages": { "apt": null, "pacman": "docker docker-compose docker-buildx", "winget": "Docker.DockerDesktop" }
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "scope": "service",
+      "required": false,
+      "versionPolicy": "stable",
+      "check": "dev db status postgres",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "scope": "service",
+      "required": false,
+      "versionPolicy": "stable",
+      "check": "dev db status mongo",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "scope": "service",
+      "required": false,
+      "versionPolicy": "stable",
+      "check": "dev db status redis",
+      "packages": { "apt": null, "pacman": null, "winget": null }
+    }
+  ],
+  "npmGlobals": [
+    "pnpm",
+    "yarn",
+    "typescript",
+    "ts-node",
+    "prisma",
+    "@angular/cli",
+    "vercel",
+    "wrangler"
+  ],
+  "pythonTools": ["poetry", "virtualenv"],
+  "pythonApp": ["fastapi", "uvicorn"]
+}

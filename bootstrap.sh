@@ -1,88 +1,113 @@
 #!/usr/bin/env bash
-set -eo pipefail
+# Linux/WSL entry point for the portable developer environment.
+set -euo pipefail
 
-echo "=================================================="
-echo "🚀 Starting Full-Stack Dev Environment Setup"
-echo "=================================================="
+DEV_SETUP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# OS Detection
-if [ -f /etc/manjaro-release ] || [ -f /etc/arch-release ]; then
-    DISTRO="Arch"
-else
-    DISTRO="Linux"
-fi
+# shellcheck disable=SC1091
+. "${DEV_SETUP_ROOT}/lib/common.sh"
+. "${DEV_SETUP_ROOT}/lib/inventory.sh"
+. "${DEV_SETUP_ROOT}/lib/detect.sh"
+. "${DEV_SETUP_ROOT}/lib/apt.sh"
+. "${DEV_SETUP_ROOT}/lib/pacman.sh"
+. "${DEV_SETUP_ROOT}/lib/preflight.sh"
+. "${DEV_SETUP_ROOT}/lib/packages.sh"
+. "${DEV_SETUP_ROOT}/lib/node.sh"
+. "${DEV_SETUP_ROOT}/lib/python.sh"
+. "${DEV_SETUP_ROOT}/lib/desktop.sh"
+. "${DEV_SETUP_ROOT}/lib/docker.sh"
+. "${DEV_SETUP_ROOT}/lib/shell.sh"
+. "${DEV_SETUP_ROOT}/lib/doctor.sh"
+. "${DEV_SETUP_ROOT}/lib/clean.sh"
 
-# 1. Native Packages & Tools
-if [ "$DISTRO" == "Arch" ]; then
-    echo "📦 Updating Pacman & installing core packages..."
-    sudo pacman -Syu --noconfirm
-    sudo pacman -S --needed --noconfirm \
-        base-devel git curl wget git-delta \
-        docker docker-compose postgresql-libs \
-        python python-pip dbeaver code zsh
+usage() {
+  cat <<'EOF'
+Usage:
+  ./bootstrap.sh [--dry-run] [--update] [--cli-only] [--yes] [--extensions]
+  ./bootstrap.sh doctor [--cli-only]
+  ./bootstrap.sh clean [--dry-run]
+  ./bootstrap.sh uninstall [--dry-run] [--yes]
 
-    sudo systemctl enable --now docker.service || true
+Options:
+  --dry-run      Preview changes without installing or writing files
+  --update       Upgrade managed tools that are already installed
+  --cli-only     Skip desktop apps and Docker provisioning
+  --yes          Accept prompts such as Arch system updates
+  --extensions   Install the optional VS Code/Grok Build extension list
+  doctor         Check readiness without installing anything
+  clean          Remove temp downloads and incomplete extracts
+  uninstall      Remove managed shell blocks and installer files
+EOF
+}
 
-    if ! command -v yay &> /dev/null; then
-        echo "Installing yay (AUR helper)..."
-        git clone https://aur.archlinux.org/yay.git /tmp/yay
-        (cd /tmp/yay && makepkg -si --noconfirm)
-        rm -rf /tmp/yay
-    fi
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --dry-run) DRY_RUN=1 ;;
+      --update) UPDATE=1 ;;
+      --cli-only) CLI_ONLY=1 ;;
+      --yes|-y) ASSUME_YES=1 ;;
+      --extensions) INSTALL_EXTENSIONS=1 ;;
+      doctor) COMMAND="doctor" ;;
+      clean) COMMAND="clean" ;;
+      uninstall) COMMAND="uninstall" ;;
+      -h|--help) usage; exit 0 ;;
+      *) die "Unknown argument: $1" ;;
+    esac
+    shift
+  done
+}
 
-    echo "Installing Cursor IDE..."
-    yay -S --needed --noconfirm cursor-bin
+main() {
+  parse_args "$@"
+  inventory_validate >/dev/null
+  init_dev_setup_runtime
+  ensure_path
 
-    sudo sed -i 's/^#ParallelDownloads = 5/ParallelDownloads = 5/' /etc/pacman.conf
-fi
+  if [[ "$COMMAND" == "doctor" ]]; then
+    run_doctor
+    exit $?
+  fi
+  if [[ "$COMMAND" == "clean" ]]; then
+    run_clean
+    exit $?
+  fi
+  if [[ "$COMMAND" == "uninstall" ]]; then
+    run_uninstall
+    exit $?
+  fi
 
-# 2. Homebrew (Cross-Linux Package Manager)
-if ! command -v brew &> /dev/null; then
-    echo "🍺 Installing Homebrew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    # Add brew to path for the rest of the script
-    test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
-    test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-fi
+  if [[ "${DRY_RUN}" -eq 0 ]]; then
+    mkdir -p "${DEV_SETUP_STATE_DIR}"
+    : > "${DEV_SETUP_STATUS_FILE}"
+  fi
 
-# 3. Node.js, NVM, and Web Tooling (Next.js, Prisma, Cloudflare Workers)
-if [ ! -d "$HOME/.nvm" ]; then
-    echo "⚡ Installing NVM..."
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-fi
+  log "Starting developer environment setup ${DEV_SETUP_VERSION}"
+  preflight
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    log "Dry-run only. No packages, files, or services will be changed."
+  fi
 
-if command -v nvm &> /dev/null; then
-    echo "⚡ Provisioning Node.js LTS and web CLI tools..."
-    nvm install --lts
-    nvm use --lts
-    npm install -g pnpm yarn typescript ts-node prisma wrangler @angular/cli
-fi
+  run_step "CLI packages" install_cli_packages
+  run_step "Git defaults" configure_git_defaults
+  run_step "Node.js toolchain" install_node_toolchain
+  run_step "Python toolchain" install_python_toolchain
+  run_step "Shell integration" install_shell_integration
+  run_step "Desktop apps" install_desktop_apps
+  run_step "Docker" install_docker
 
-# 4. Python Backend Environment (FastAPI)
-if command -v python3 &> /dev/null; then
-    echo "🐍 Installing Python backend packages..."
-    python3 -m pip install --upgrade pip --quiet
-    pip install --user virtualenv fastapi uvicorn poetry --quiet
-fi
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    print_summary || true
+    log "Dry-run complete. No changes were made."
+    exit 0
+  fi
 
-# 5. Configure IDE Extensions
-EXTENSIONS=(
-    "dbaeumer.vscode-eslint"
-    "esbenp.prettier-vscode"
-    "ms-python.python"
-    "ms-vscode.cpptools"
-    "prisma.prisma"
-    "eamodio.gitlens"
-)
+  if print_summary; then
+    log "Open a new terminal, then run: ./bootstrap.sh doctor"
+    exit 0
+  fi
+  exit 1
+}
 
-for ext in "${EXTENSIONS[@]}"; do
-    command -v code &> /dev/null && code --install-extension "$ext" --force || true
-    command -v cursor &> /dev/null && cursor --install-extension "$ext" --force || true
-done
-
-echo "=================================================="
-echo "✅ Linux Environment Setup Complete!"
-echo "=================================================="
+main "$@"

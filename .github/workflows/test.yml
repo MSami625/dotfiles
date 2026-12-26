@@ -1,0 +1,40 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint shell scripts
+        run: |
+          bash -n bootstrap.sh install.sh bin/dev lib/*.sh shell/dev.sh tests/unit/run.sh tests/docker/run.sh tests/docker/inside.sh tests/compose/run.sh scripts/package-release.sh
+      - name: Unit tests
+        run: |
+          chmod +x bootstrap.sh install.sh bin/dev tests/unit/run.sh tests/docker/run.sh tests/compose/run.sh scripts/package-release.sh
+          ./tests/unit/run.sh
+      - name: Package release bundle
+        run: ./scripts/package-release.sh
+
+  windows-parse:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse and mock PowerShell installer
+        shell: pwsh
+        run: ./tests/windows/Test-Setup.ps1
+
+  containers:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disposable Linux matrix
+        run: |
+          chmod +x tests/docker/run.sh tests/compose/run.sh bootstrap.sh
+          ./tests/docker/run.sh
+          ./tests/compose/run.sh
